@@ -1,0 +1,12 @@
+Date,Category,Description,Amount,Payment_Method
+2026-11-01,Food,Grocery store produce,64.2,Debit Card
+2026-11-01,Food,Morning coffee and croissant,12.5,Credit Card
+2026-11-02,Transport,Metro pass reload,35.0,Upi
+2026-11-02,Transport,Uber ride to office,18.75,Credit Card
+2026-11-03,Food,Lunch at team cafe,22.5,Upi
+2026-11-03,Utilities,Internet monthly bill,49.99,Auto Debit
+2026-11-04,Entertainment,Movie tickets,28.0,Debit Card
+2026-11-04,Uncategorized,Miscellaneous office supplies,15.4,Cash
+2026-11-05,Food,Dinner takeout,22.5,Upi
+2026-11-06,Utilities,Electricity bill,49.99,Auto Debit
+2026-11-07,Shopping,Running shoes,85.0,Credit Card

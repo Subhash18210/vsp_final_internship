@@ -1,0 +1,5 @@
+Project Title:
+Week 1 Data Preprocessing: Expense Data Cleaning & Exploratory Analysis
+
+Work Summary:
+Completed the Week 1 Data Preprocessing assignment using Python, NumPy, Pandas, and Matplotlib. Created a realistic 15-row raw dataset (expenses.csv) containing intentional data quality issues—missing values in Category and Amount, 2 exact duplicate rows, inconsistent whitespace and casing, mixed date formats, and zero/negative boundary amounts. Built a structured preprocessing and exploratory analysis script (expense_analysis.py) that audits the raw data, normalizes text casing and YYYY-MM-DD dates, removes duplicates, fills missing categories with "Uncategorized", imputes missing amounts using positive category medians (with overall-median fallback), flags and excludes non-positive boundary entries, and exports the validated dataset to clean.csv (11 valid rows, $403.83 total). Computed category-wise totals and summary statistics (mean, median, max), generated a labelled bar chart (category_expenses.png), verified normal and boundary cases with automated assertions in run_tests(), and documented findings, limitations, and test results in README.md.
