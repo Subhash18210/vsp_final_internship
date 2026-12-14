@@ -1,0 +1,66 @@
+=== WALKTHROUGH BASELINE REPRODUCTION ===
+study_hours = [1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 5.0]
+quiz_marks  = [42.0, 48.0, 55.0, 62.0, 68.0, 74.0, 81.0, 88.0]
+Mean=2.8125, Median=2.7500, Pop Var (ddof=0)=1.5586, Sample Var (ddof=1)=1.7812
+Pop Std=1.2484, Sample Std=1.3346
+Dot Product = 1606.0000 | Sample Covariance = 21.3036 | Pearson r = 0.9950
+Gradient Descent (lr=0.01, 100 iters): initial_loss=4417.7500 -> final_loss=59.7711, w=17.5818, b=12.4877
+
+=== INDEPENDENT TASK: STUDY-TIME STATISTICS ===
+--- Step-by-Step Descriptive Statistics: Daily Study Hours ---
+Values (N=8): [1.2, 1.8, 2.4, 2.8, 3.3, 3.9, 4.5, 5.2]
+Sorted values : [1.2, 1.8, 2.4, 2.8, 3.3, 3.9, 4.5, 5.2]
+1) Mean = sum(x) / N = 25.10 / 8 = 3.1375
+2) Median (even N=8) = (2.80 + 3.30) / 2 = 3.0500
+3) Sum of squared deviations sum((x_i - mean)^2) = 12.9188
+4) Population Variance (ddof=0, / N)   = 12.9188 / 8 = 1.6148 | Pop Std = 1.2708
+5) Sample Variance     (ddof=1, / N-1) = 12.9188 / 7 = 1.8455 | Sample Std = 1.3585
+
+--- Step-by-Step Descriptive Statistics: Quiz Marks ---
+Values (N=8): [44.0, 51.0, 58.0, 63.0, 70.0, 76.0, 84.0, 91.0]
+Sorted values : [44.0, 51.0, 58.0, 63.0, 70.0, 76.0, 84.0, 91.0]
+1) Mean = sum(x) / N = 537.00 / 8 = 67.1250
+2) Median (even N=8) = (63.00 + 70.00) / 2 = 66.5000
+3) Sum of squared deviations sum((x_i - mean)^2) = 1836.8750
+4) Population Variance (ddof=0, / N)   = 1836.8750 / 8 = 229.6094 | Pop Std = 15.1529
+5) Sample Variance     (ddof=1, / N-1) = 1836.8750 / 7 = 262.4107 | Sample Std = 16.1991
+
+=== VECTOR DOT PRODUCT, COVARIANCE & CORRELATION ===
+Dot product (u . v):
+  (2*4) + (3.5*2) + (1.5*6) = 24.0000
+Dot product (study_hours . quiz_marks):
+  (1.2*44) + (1.8*51) + (2.4*58) + (2.8*63) + (3.3*70) + (3.9*76) + (4.5*84) + (5.2*91) = 1838.8000
+Population Covariance (ddof=0): 19.2453
+Sample Covariance     (ddof=1): 21.9946
+Pearson Correlation (r)       : 0.999459
+Note: Correlation measures linear association only; it does not imply causation.
+
+=== GRADIENT DESCENT COMPARISON (lr=0.01 vs lr=0.1) ===
+Raw scale | lr=0.01 -> steps=100, start_loss=4735.3750, end_loss=50.8114, w=17.1483, b=10.8486
+Raw scale | lr=0.1  -> diverged=True at step=15, start_loss=4735.3750, final_recorded_loss=1.0000e+08
+Standardized | lr=0.01 -> start_loss=4735.3750, end_loss=86.9635, w=13.1362, b=58.2229
+Standardized | lr=0.1  -> start_loss=4735.3750, end_loss=0.2485, w=15.1447, b=67.1250
+
+=== OUTLIER SENSITIVITY TEST (5.2 -> 25.0) ===
+--- Step-by-Step Descriptive Statistics: Study Hours with Outlier (25.0) ---
+Values (N=8): [1.2, 1.8, 2.4, 2.8, 3.3, 3.9, 4.5, 25.0]
+Sorted values : [1.2, 1.8, 2.4, 2.8, 3.3, 3.9, 4.5, 25.0]
+1) Mean = sum(x) / N = 44.90 / 8 = 5.6125
+2) Median (even N=8) = (2.80 + 3.30) / 2 = 3.0500
+3) Sum of squared deviations sum((x_i - mean)^2) = 437.6287
+4) Population Variance (ddof=0, / N)   = 437.6287 / 8 = 54.7036 | Pop Std = 7.3962
+5) Sample Variance     (ddof=1, / N-1) = 437.6287 / 7 = 62.5184 | Sample Std = 7.9069
+
+Comparison (Baseline -> Outlier): Mean 3.1375 -> 5.6125 | Median 3.0500 -> 3.0500 | Sample Var 1.8455 -> 62.5184 | Pearson r 0.9995 -> 0.6990
+
+=== CONSTANT VECTOR TEST ([5, 5, 5, 5, 5, 5, 5, 5]) ===
+Constant Vector: Mean=5.00, Median=5.00, Pop Var=0.00, Sample Var=0.00, Pop Std=0.00
+Correlation guard: pearson_r=None (Division-by-zero avoided: at least one vector has zero standard deviation.)
+Z-score guard    : Zero standard deviation detected; z-score standardization skipped to avoid division by zero.
+
+=== RUNNING AUTOMATED TESTS ===
+PASS [Normal]: 8-value descriptive statistics and variance conventions (ddof=0 vs ddof=1) verified.
+PASS [Normal]: Dot product and Pearson correlation within valid bounds verified.
+PASS [Boundary]: lr=0.01 converges on raw scale while lr=0.1 diverges (overshooting).
+PASS [Boundary]: Outlier test confirmed median stability vs sharp mean/variance jump.
+PASS [Boundary]: Constant vector [5]*8 handled zero-division cleanly.
