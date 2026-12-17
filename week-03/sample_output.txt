@@ -1,0 +1,71 @@
+=== WALKTHROUGH PART A: CLASSIFICATION (IRIS) ===
+Iris train=112, test=38, LogisticRegression Accuracy=0.9211
+
+=== WALKTHROUGH PART B: REGRESSION (DIABETES SINGLE FEATURE) ===
+DummyRegressor     -> RMSE=74.8812, R2=-0.0140
+LinearRegression   -> RMSE=61.4461, R2=0.3172
+
+=== PART 1: SYNTHETIC REGRESSION COMPARISON ===
+Dataset: 20 synthetic rows | Feature: hours_practiced | Target: numeric exam_score
+Splits : development=15 (5-Fold CV), held-out=5
+Note   : Regression output is continuous/numeric because exam_score represents a measurable quantity.
+
+Development Validation Results (5-Fold CV on Dev Split):
+                            Model  Val_RMSE   Val_MAE     Val_R2
+               Polynomial (deg=2)  2.628181  2.205972   0.834064
+                Linear Regression  3.991402  3.148596   0.320320
+Polynomial (deg=6, overfit check)  5.264315  3.498832   0.814847
+                     Dummy (Mean) 19.014824 17.045333 -10.304031
+
+Selected Regressor: Polynomial (deg=2)
+Held-out Evaluation (n=5): RMSE=2.1354, R2=0.9922
+  hours= 0.5 -> actual= 34.30, predicted= 32.84
+  hours= 9.0 -> actual= 90.51, predicted= 93.75
+  hours= 8.0 -> actual= 87.39, predicted= 90.15
+  hours= 1.0 -> actual= 36.73, predicted= 38.33
+  hours= 4.5 -> actual= 69.99, predicted= 70.05
+
+Saved regression plot to: regression_comparison.png
+
+=== PART 2: BUILT-IN WINE CLASSIFICATION COMPARISON ===
+Dataset: sklearn load_wine (178 samples, 13 numeric features, 3 cultivar classes: ['class_0', 'class_1', 'class_2'])
+Splits : development=142, held-out=36
+Note   : Classification output is a discrete category (class_0/class_1/class_2), not a continuous scale.
+
+5-Fold Stratified CV Results (Development Split):
+                  Classifier  Mean_CV_Accuracy  Std_CV_Accuracy
+           SVM (RBF, Scaled)          0.986207         0.018887
+Logistic Regression (Scaled)          0.979064         0.030985
+           KNN (k=5, Scaled)          0.950739         0.039438
+
+Scaling Observation: Unscaled KNN CV accuracy drops to 0.7047 (vs 0.9507 scaled) because 'proline' spans ~278-1680 while 'nonflavanoid_phenols' spans ~0.13-0.66; unscaled LogisticRegression(max_iter=200) CV=0.9232 (ConvergenceWarning=True).
+
+Selected Classifier: SVM (RBF, Scaled)
+Held-out Test Accuracy (n=36): 0.9722
+
+Held-out Classification Report:
+              precision    recall  f1-score   support
+
+     class_0     1.0000    1.0000    1.0000        12
+     class_1     0.9333    1.0000    0.9655        14
+     class_2     1.0000    0.9000    0.9474        10
+
+    accuracy                         0.9722        36
+   macro avg     0.9778    0.9667    0.9710        36
+weighted avg     0.9741    0.9722    0.9720        36
+
+Sample Held-out Predictions (first 5 rows):
+  Sample 1: true=class_0, predicted=class_0
+  Sample 2: true=class_2, predicted=class_2
+  Sample 3: true=class_0, predicted=class_0
+  Sample 4: true=class_1, predicted=class_1
+  Sample 5: true=class_1, predicted=class_1
+Saved classification plot to: classification_comparison.png
+
+=== RUNNING AUTOMATED TESTS ===
+PASS [Normal]: Selected polynomial regressor outperforms Dummy baseline and generalizes on held-out points.
+PASS [Normal]: Scaled wine classifiers achieve >=95% CV accuracy and outperform unscaled KNN.
+PASS [Boundary]: Empty prediction input rejected cleanly with ValueError.
+PASS [Boundary]: Single-item (5.0 -> 73.64) and zero (0.0 -> 27.12) predictions succeeded.
+PASS [Boundary]: Negative numeric input (-2.5) rejected cleanly with ValueError.
+PASS [Regression/Boundary]: Duplicate rows handled cleanly and pipeline predictions remain deterministic.
