@@ -1,0 +1,117 @@
+=== WALKTHROUGH PART A: DECISION TREE ON IRIS ===
+max_depth=1    -> train_acc=0.6696, test_acc=0.6579, macro_f1=0.5556
+max_depth=3    -> train_acc=0.9643, test_acc=0.8947, macro_f1=0.8968
+max_depth=None -> train_acc=1.0000, test_acc=0.8947, macro_f1=0.8968
+
+Confusion Matrix (Iris, max_depth=3):
+[[12  0  0]
+ [ 0 12  1]
+ [ 0  3 10]]
+
+Classification Report:
+              precision    recall  f1-score   support
+
+      setosa     1.0000    1.0000    1.0000        12
+  versicolor     0.8000    0.9231    0.8571        13
+   virginica     0.9091    0.7692    0.8333        13
+
+    accuracy                         0.8947        38
+   macro avg     0.9030    0.8974    0.8968        38
+weighted avg     0.9005    0.8947    0.8941        38
+
+=== WALKTHROUGH PART B: SMALL NUMERIC REGRESSION METRICS ===
+y_true=[10.0, 15.0, 20.0, 25.0, 30.0], y_pred=[11.0, 14.0, 19.5, 27.0, 28.5]
+MAE=1.2000, RMSE=1.3038, R2=0.9660
+
+=== PART 1: STRATIFIED SPLIT & SHALLOW VS UNRESTRICTED TREES ===
+Dataset : sklearn load_wine (178 samples, 13 features, classes=['class_0', 'class_1', 'class_2'])
+Split   : Development=142 (80% stratified), Held-out Test=36 (20% stratified)
+Note    : Held-out test set is strictly locked during tuning to prevent data leakage and optimistic bias.
+
+Shallow vs. Unrestricted Tree Comparison (5-Fold Stratified CV on Development Split):
+max_depth  Train_Acc  Dev_CV_Acc  Train_MacroF1  Dev_CV_MacroF1
+        1     0.6743      0.6268         0.5300          0.4928
+        3     0.9965      0.8951         0.9968          0.8987
+        5     1.0000      0.9022         1.0000          0.9055
+     None     1.0000      0.9022         1.0000          0.9055
+
+=== PART 2: SMALL DEPTH & LEAF-SIZE GRID SEARCH (DEVELOPMENT FOLDS) ===
+Candidate Grid Results (Sorted by Development Macro-F1):
+ max_depth  min_samples_leaf  Mean_Train_F1  Mean_Dev_F1  Mean_Dev_Acc
+         5                 1         1.0000       0.9055        0.9022
+         3                 1         0.9968       0.8987        0.8951
+         3                 5         0.9739       0.8984        0.8951
+         5                 5         0.9739       0.8984        0.8951
+         3                 3         0.9796       0.8974        0.8951
+         5                 3         0.9796       0.8974        0.8951
+         1                 1         0.5300       0.4928        0.6268
+         1                 3         0.5300       0.4928        0.6268
+         1                 5         0.5300       0.4928        0.6268
+
+Selected Configuration: {'max_depth': 5, 'min_samples_leaf': 1} (Dev CV Macro-F1=0.9055)
+
+=== PART 3: HELD-OUT TEST EVALUATION & ERROR ANALYSIS ===
+Held-out Accuracy (n=36): 0.9444
+Held-out Macro F1 (n=36): 0.9457
+
+Labeled Confusion Matrix:
+              Pred_class_0  Pred_class_1  Pred_class_2
+True_class_0            11             1             0
+True_class_1             0            14             0
+True_class_2             0             1             9
+
+Per-Class Precision / Recall / F1:
+              precision    recall  f1-score   support
+
+     class_0     1.0000    0.9167    0.9565        12
+     class_1     0.8750    1.0000    0.9333        14
+     class_2     1.0000    0.9000    0.9474        10
+
+    accuracy                         0.9444        36
+   macro avg     0.9583    0.9389    0.9457        36
+weighted avg     0.9514    0.9444    0.9450        36
+
+Misclassified Held-out Samples: 2
+  - Held-out row #1 (dataset idx=134): True=class_2, Predicted=class_1 | proline=650.0, flavanoids=0.58, color_intensity=5.45
+  - Held-out row #19 (dataset idx=38): True=class_0, Predicted=class_1 | proline=1020.0, flavanoids=2.64, color_intensity=3.70
+
+Selected Decision Tree Rules (truncated top levels):
+|--- color_intensity <= 3.82
+|   |--- ash <= 3.00
+|   |   |--- od280/od315_of_diluted_wines <= 3.73
+|   |   |   |--- class: 1
+|   |   |--- od280/od315_of_diluted_wines >  3.73
+|   |   |   |--- class: 0
+|   |--- ash >  3.00
+|   |   |--- class: 0
+|--- color_intensity >  3.82
+|   |--- flavanoids <= 1.58
+|   |   |--- alcalinity_of_ash <= 17.65
+|   |   |   |--- class: 1
+|   |   |--- alcalinity_of_ash >  17.65
+|   |   |   |--- class: 2
+|   |--- flavanoids >  1.58
+|   |   |--- proline <= 724.50
+|   |   |   |--- malic_acid <= 3.92
+|   |   |   |   |--- class: 1
+|   |   |   |--- malic_acid >  3.92
+|   |   |   |   |--- class: 0
+|   |   |--- proline >  724.50
+|   |   |   |--- class: 0
+
+Saved depth & grid plot to: tree_depth_grid.png
+Saved confusion matrix plot to: heldout_confusion_matrix.png
+
+=== PART 4: SEPARATE SMALL NUMERIC REGRESSION METRICS EXAMPLE ===
+y_true (n=8): [12.0, 18.5, 25.0, 31.0, 38.5, 44.0, 50.5, 57.0]
+y_pred (n=8): [13.2, 17.8, 26.5, 29.5, 39.0, 42.2, 52.0, 55.5]
+Manual -> MAE=1.2750, MSE=1.8025, RMSE=1.3426, R2=0.9917
+Sklearn-> MAE=1.2750, RMSE=1.3426, R2=0.9917
+
+=== RUNNING AUTOMATED TESTS ===
+PASS [Normal]: Depth 1 underfitting, unrestricted overfitting, and held-out Macro-F1 verified.
+PASS [Normal]: Manual MAE, RMSE, and R2 match scikit-learn exactly.
+PASS [Regression]: Development and held-out splits are disjoint and preserve all 3 classes.
+PASS [Boundary]: Empty input rejected cleanly with ValueError.
+PASS [Boundary]: Single-item and constant-target inputs safely avoid R2 division by zero.
+PASS [Boundary]: Zero, negative, and duplicate numeric entries computed accurately.
